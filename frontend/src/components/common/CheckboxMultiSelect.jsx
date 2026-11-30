@@ -1,4 +1,3 @@
-import React from 'react'
 import { Checkbox, FormControlLabel, FormGroup } from '@mui/material'
 
 const CheckboxMultiSelect = ({ allItems, selectedItems, setSelectedItems, isHorizontal }) => {

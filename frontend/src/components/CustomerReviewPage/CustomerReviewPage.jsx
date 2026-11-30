@@ -1,5 +1,5 @@
 import { withRouter } from '../../utils/withRouter'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { connect } from 'react-redux'
 
 import './CustomerReviewPage.css'
