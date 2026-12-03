@@ -49,6 +49,11 @@ const validateAnswerSheet = (peerReview) => {
       if (error) {
         return `${question.questionHeader}: ${error}`
       }
+    } else if (question.type === 'radioRowTitles') {
+      error = validateRadioRowTitlesAnswer(question)
+      if (error) {
+        return `${question.questionHeader}: ${error}`
+      }
     } else if (question.type !== 'info') {
       return 'Invalid question type in answer sheet'
     }
@@ -87,6 +92,19 @@ const validateTextAnswer = (question) => {
     return 'Text answer must be less than 50000 characters.'
   }
   return null
+}
+
+const validateRadioRowTitlesAnswer = (question) => {
+  if (question.optional) {
+    return null
+  }
+  let error = null
+  Object.values(question.titleAnswers).forEach((value) => {
+    if (isNil(value)) {
+      error = 'You must answer all questions'
+    }
+  })
+  return error
 }
 
 const validateRadioAnswer = (question) => {
@@ -238,8 +256,17 @@ peerReviewRouter.get('/forInstructor', checkLogin, async (req, res) => {
 
     const instructedConfigurations = instructedGroups.map((group) => group.configurationId)
 
+    const configuration = req.user.admin
+      ? {
+          configurationId: instructedConfigurations,
+        }
+      : {
+          configurationId: instructedConfigurations,
+          instructorId: req.user.id,
+        }
+
     const groupsOfInstructedConfigurations = await db.Group.findAll({
-      where: { configurationId: instructedConfigurations },
+      where: configuration,
       include: [
         {
           as: 'students',
