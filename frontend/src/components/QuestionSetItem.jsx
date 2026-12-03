@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import PropTypes from 'prop-types'
 
 import Paper from '@mui/material/Paper'
@@ -7,10 +7,11 @@ import EditIcon from '@mui/icons-material/Edit'
 import { useTheme } from '@mui/material/styles'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import './QuestionSetItem.css'
+import { Container } from '@mui/material'
 
 const ItemControls = ({ onEditClicked }) => (
   <Button
-    className="question-set-item-controls__edit-button"
+    aria-label="peer-review-edit-button"
     variant="outlined"
     size="small"
     startIcon={<EditIcon />}
@@ -40,7 +41,7 @@ const QuestionSetItem = ({
   const toggleExpanded = () => setExpanded(!expanded)
 
   return (
-    <div className="question-set-item">
+    <Container arial-label="question-set-item" maxWidth="xl">
       <Paper elevation={2} className="question-set-item__header" style={headerStyle}>
         {collapsible ? (
           <h3 className="question-set-item__title question-set-item__title--collapsible">
@@ -68,7 +69,7 @@ const QuestionSetItem = ({
           <Paper elevation={1}>{children}</Paper>
         </div>
       )}
-    </div>
+    </Container>
   )
 }
 

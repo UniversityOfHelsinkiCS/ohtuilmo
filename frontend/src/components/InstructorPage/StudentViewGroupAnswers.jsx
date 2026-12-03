@@ -1,5 +1,4 @@
-import React from 'react'
-import { Table, TableRow, TableCell, TableHead, TableBody } from '@mui/material'
+import { Table, TableRow, TableCell, TableHead, TableBody, Typography, Box } from '@mui/material'
 
 import './InstructorPage.css'
 import { answerTo } from './answerSheets'
@@ -10,16 +9,18 @@ const PeerReviewAnswer = ({ answers, questionHeader, student }) => {
   return (
     <div className="padding-left-18">
       <h3>{questionHeader}</h3>
-      <div className="padding-left-18">
-        {answers.map((answer, index) => (
-          <div className="peer-review-text" key={`peer-review-${index}`}>
-            <p className="bold">
-              {`${answer.student.first_names} ${answer.student.last_name}`} says:&nbsp;
-            </p>
-            <p>{answer.peers[studentName]}</p>
-          </div>
-        ))}
-      </div>
+      <Table>
+        <TableBody>
+          {answers.map((answer, index) => (
+            <TableRow key={`peer-review-${index}`}>
+              <TableCell width={200} sx={{ fontWeight: '800' }}>
+                {`${answer.student.first_names} ${answer.student.last_name}`} says:&nbsp;
+              </TableCell>
+              <TableCell>{answer.peers[studentName]}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   )
 }
@@ -110,7 +111,7 @@ const calculateAverageRating = (member, answers) => {
 const RadioOneLinerSimple = ({ answer, question }) => {
   const options = question.options
   return (
-    <div className="padding-left-18">
+    <div>
       <Table size="small" className="radio-button-table">
         <TableHead>
           <TableRow>
@@ -137,7 +138,59 @@ const RadioOneLinerSimple = ({ answer, question }) => {
   )
 }
 
-const StudentViewGroupAnswers = ({ answers }) => {
+const RadioRowTitle = ({ title, options, question }) => {
+  return (
+    <>
+      <TableRow>
+        <TableCell align={'left'} key={title}>
+          {title}
+        </TableCell>
+        {options.map((_option, idx) => {
+          return (
+            <TableCell align={'right'} key={idx}>
+              {question.titleAnswers[title] === idx ? 'X' : ''}
+            </TableCell>
+          )
+        })}
+      </TableRow>
+    </>
+  )
+}
+
+const RadioRowTitles = ({ answer, question }) => {
+  const options = question.options
+  return (
+    <div>
+      <Typography variant="h3">{question.header}</Typography>
+      <Table size="small" className="radio-button-table">
+        <TableHead>
+          <TableRow>
+            <TableCell></TableCell>
+            {options.map((option) => (
+              <TableCell key={option}>{option}</TableCell>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {question.titles.map((title) => {
+            return (
+              <RadioRowTitle
+                key={title}
+                answer={answer}
+                title={title}
+                options={options}
+                question={question}
+              />
+            )
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+
+const StudentViewGroupAnswers = ({ answers, isAdmin }) => {
+  console.log('adadaaaaaa', isAdmin)
   return (
     <div className="padding-left-18 flex-column-72">
       {answers.map((studentAnswer, answerIndex) => (
@@ -159,12 +212,20 @@ const StudentViewGroupAnswers = ({ answers }) => {
                 />
               )
             } else if (question.type === 'radioOneliner') {
+              console.log('hhiii', isAdmin)
+              if (question.hideForInstructor && !isAdmin) return null
+
               return (
                 <RadioOneLinerSimple
                   key={questionIndex}
                   answer={studentAnswer}
                   question={question}
                 />
+              )
+            } else if (question.type === 'radioRowTitles') {
+              if (question.hideForInstructor && !isAdmin) return null
+              return (
+                <RadioRowTitles key={questionIndex} answer={studentAnswer} question={question} />
               )
             } else if (question.type === 'peerReview') {
               return (
@@ -179,12 +240,18 @@ const StudentViewGroupAnswers = ({ answers }) => {
                 />
               )
             } else {
-              return (
-                <div style={{ width: '70%' }} key={questionIndex}>
-                  <h3>{question.questionHeader}</h3>
-                  <p>{question.answer}</p>
-                </div>
-              )
+              if (question.hideForInstructor && !isAdmin) return null
+              return question.questionHeader ? (
+                <Typography key={questionIndex}>
+                  <Box component="span" sx={{ fontWeight: '800', paddingRight: 2 }}>
+                    {question.questionHeader}
+                    {question?.questionHeader.includes('?') ? '' : ':'}
+                  </Box>{' '}
+                  <Box component="span" sx={{ color: 'blue' }}>
+                    {question.answer}
+                  </Box>
+                </Typography>
+              ) : null
             }
           })}
         </div>

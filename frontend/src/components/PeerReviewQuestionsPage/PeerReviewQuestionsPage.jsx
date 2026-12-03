@@ -4,6 +4,7 @@ import PropTypes from 'prop-types'
 import { connect } from 'react-redux'
 
 import Paper from '@mui/material/Paper'
+import Container from '@mui/material/Container'
 import CollapsibleHeading from '../common/CollapsibleHeading'
 
 import {
@@ -69,9 +70,9 @@ class PeerReviewQuestionsPage extends React.Component {
     const { initialIds, createFormOpen } = this.state
 
     return (
-      <div className="peer-review-questions-page">
+      <Container aria-label="peer-review-questions-page" maxWidth="xl">
         <h1>Configure peer review questions</h1>
-        <div className="peer-review-questions-page__container">
+        <div>
           <section style={{ marginBottom: '2rem' }}>
             <CollapsibleHeading
               title="Create question set"
@@ -96,14 +97,13 @@ class PeerReviewQuestionsPage extends React.Component {
             )}
           </section>
         </div>
-      </div>
+      </Container>
     )
   }
 }
 
 PeerReviewQuestionsPage.propTypes = {
   questionSets: PropTypes.arrayOf(peerReviewQuestionSetShape),
-  history: PropTypes.any,
   setError: PropTypes.func,
   setSuccess: PropTypes.func,
   fetchPeerReviewQuestionSets: PropTypes.func,

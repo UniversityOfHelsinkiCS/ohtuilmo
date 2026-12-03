@@ -20,6 +20,14 @@ const updatePeerReview = (peerId, answer, questionId) => {
     questionId: questionId,
   }
 }
+const updateRadioRowTitle = (title, answer, questionId) => {
+  return {
+    type: 'UPDATE_RADIO_ROW_TITLE',
+    answer: answer,
+    title: title,
+    questionId: questionId,
+  }
+}
 const createPeers = (peers) => {
   return {
     type: 'CREATE_PEERS',
@@ -56,6 +64,7 @@ const setConfiguration = (configurationId) => {
 export default {
   updateAnswer,
   updatePeerReview,
+  updateRadioRowTitle,
   initializeAnswerSheet,
   createPeers,
   setSubmittedReviews,

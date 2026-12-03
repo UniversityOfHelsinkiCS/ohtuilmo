@@ -163,12 +163,6 @@ const ConfigurationPage = (props) => {
       const value = props.allRegistrationQuestions.find(
         (questions) => questions.id === event.target.value,
       )
-      console.log(
-        'VALUE FOR REGISTRATION:',
-        value,
-        event.target.value,
-        props.allRegistrationQuestions,
-      )
       props.updateSelectedRegistrationQuestions(value)
     } else if (event.target.name === 'review1') {
       const value = props.allReviewQuestions.find(
@@ -296,7 +290,6 @@ const ConfigurationPage = (props) => {
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
             <div
               style={{
-                width: '100%',
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',

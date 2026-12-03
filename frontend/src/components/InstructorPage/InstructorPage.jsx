@@ -9,7 +9,18 @@ import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import Select from '@mui/material/Select'
 import Error from '@mui/icons-material/Error'
-import { Table, TableRow, TableCell, TableHead, TableBody } from '@mui/material'
+import {
+  Table,
+  TableRow,
+  TableCell,
+  TableHead,
+  TableBody,
+  Container,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+} from '@mui/material'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import * as notificationActions from '../../reducers/actions/notificationActions'
 
 import './InstructorPage.css'
@@ -58,6 +69,7 @@ const GroupStudents = ({ myGroup }) => {
 
 const Answers = ({
   answers,
+  isAdmin,
   currentConfiguration,
   currentGroupID,
   viewMode,
@@ -65,9 +77,9 @@ const Answers = ({
   onDelete,
 }) => {
   answers = answers.filter((group) => group.group.configurationId === currentConfiguration)
-
+  console.log('sdsf', isAdmin)
   return (
-    <div>
+    <Container maxWidth="xl">
       {answers.map((projectGroup, index) => {
         if (currentGroupID === projectGroup.group.id || currentGroupID === '0') {
           return (
@@ -80,28 +92,37 @@ const Answers = ({
               <GroupStudents myGroup={projectGroup.group.studentNames} />
               <div>
                 {projectGroup.round1Answers.length > 0 ? (
-                  <div className="padding-bottom-64 flex-column-16">
-                    <div className="peer-review-header">
+                  <Accordion defaultExpanded={!projectGroup.round2Answers.length}>
+                    <AccordionSummary
+                      expandIcon={<ExpandMoreIcon />}
+                      aria-controls={`${projectGroup.id}-1stRound`}
+                      id={`${projectGroup.id}-1stRound`}
+                    >
                       <h2>Peer Reviews&nbsp;</h2>
                       <h2 className="peer-review-subheader">/ 1st Round</h2>
-                    </div>
-                    {canDelete(projectGroup.group, 1) && (
-                      <DeletePeerReviews
-                        answers={projectGroup.round1Answers}
-                        round={1}
-                        groupName={projectGroup.group.name}
-                        onDelete={onDelete}
-                      />
-                    )}
-                    {viewMode === 'students' ? (
-                      <StudentViewGroupAnswers answers={projectGroup.round1Answers} />
-                    ) : (
-                      <GroupAnswers
-                        answers={projectGroup.round1Answers}
-                        students={projectGroup.group.studentNames}
-                      />
-                    )}
-                  </div>
+                    </AccordionSummary>
+                    <AccordionDetails>
+                      {canDelete(projectGroup.group, 1) && (
+                        <DeletePeerReviews
+                          answers={projectGroup.round1Answers}
+                          round={1}
+                          groupName={projectGroup.group.name}
+                          onDelete={onDelete}
+                        />
+                      )}
+                      {viewMode === 'students' ? (
+                        <StudentViewGroupAnswers
+                          answers={projectGroup.round1Answers}
+                          isAdmin={isAdmin}
+                        />
+                      ) : (
+                        <GroupAnswers
+                          answers={projectGroup.round1Answers}
+                          students={projectGroup.group.studentNames}
+                        />
+                      )}
+                    </AccordionDetails>
+                  </Accordion>
                 ) : (
                   <div className="group-notification-container">
                     <Error />
@@ -110,28 +131,37 @@ const Answers = ({
                 )}
 
                 {projectGroup.round2Answers.length > 0 ? (
-                  <div className="flex-column-16">
-                    <div className="peer-review-header">
+                  <Accordion defaultExpanded={projectGroup.round2Answers.length > 0}>
+                    <AccordionSummary
+                      expandIcon={<ExpandMoreIcon />}
+                      aria-controls={`${projectGroup.id}-1stRound`}
+                      id={`${projectGroup.id}-1stRound`}
+                    >
                       <h2>Peer Reviews&nbsp;</h2>
                       <h2 className="peer-review-subheader">/ 2nd Round</h2>
-                    </div>
-                    {canDelete(projectGroup.group, 2) && (
-                      <DeletePeerReviews
-                        answers={projectGroup.round2Answers}
-                        round={2}
-                        groupName={projectGroup.group.name}
-                        onDelete={onDelete}
-                      />
-                    )}
-                    {viewMode === 'students' ? (
-                      <StudentViewGroupAnswers answers={projectGroup.round2Answers} />
-                    ) : (
-                      <GroupAnswers
-                        answers={projectGroup.round2Answers}
-                        students={projectGroup.group.studentNames}
-                      />
-                    )}
-                  </div>
+                    </AccordionSummary>
+                    <AccordionDetails>
+                      {canDelete(projectGroup.group, 2) && (
+                        <DeletePeerReviews
+                          answers={projectGroup.round2Answers}
+                          round={2}
+                          groupName={projectGroup.group.name}
+                          onDelete={onDelete}
+                        />
+                      )}
+                      {viewMode === 'students' ? (
+                        <StudentViewGroupAnswers
+                          answers={projectGroup.round2Answers}
+                          isAdmin={isAdmin}
+                        />
+                      ) : (
+                        <GroupAnswers
+                          answers={projectGroup.round2Answers}
+                          students={projectGroup.group.studentNames}
+                        />
+                      )}
+                    </AccordionDetails>
+                  </Accordion>
                 ) : (
                   <div className="group-notification-container">
                     <Error />
@@ -143,7 +173,7 @@ const Answers = ({
           )
         }
       })}
-    </div>
+    </Container>
   )
 }
 
@@ -153,6 +183,8 @@ const getQuestions = (answers) => {
       type: question.type,
       questionHeader: question.questionHeader,
       options: question.options ?? null,
+      optional: question.optional ?? false,
+      hideForInstructor: question.hideForInstructor ?? false,
     }
   })
 }
@@ -170,10 +202,18 @@ const GroupAnswers = ({ answers, students }) => {
   return (
     <div className="flex-column-32-container padding-left-18">
       {getQuestions(answers).map((question, index) => {
-        if (question.type === 'text' || question.type === 'number') {
+        // Hide things for all in this view even for Admins as it does not look nice
+        if (question.hideForInstructor || question.type === 'radioRowTitles') return null
+        if (question.type === 'number') {
           return (
             <Question key={index} title={question.questionHeader}>
-              <TextNumberAnswer answers={answers} question={question} />
+              <NumberAnswer answers={answers} question={question} />
+            </Question>
+          )
+        } else if (question.type === 'text' || question.type === 'number') {
+          return (
+            <Question key={index} title={question.questionHeader}>
+              <TextAnswer answers={answers} question={question} />
             </Question>
           )
         } else if (question.type === 'peerReview') {
@@ -204,7 +244,7 @@ const GroupAnswers = ({ answers, students }) => {
 
 const PeerReviewAnswer = ({ answers, question }) => {
   return (
-    <div className="all-peer-reviews-container padding-left-18">
+    <div>
       {answers.map((member, index) => {
         const peers = answerTo(member, question)?.peers
         return (
@@ -212,15 +252,17 @@ const PeerReviewAnswer = ({ answers, question }) => {
             <p className="peer-review-author-text">
               Reviews by {`${member.student.first_names} ${member.student.last_name}`}:
             </p>
-            <div className="peer-review-container">
-              {peers &&
-                Object.entries(peers).map(([peer, review]) => (
-                  <div className="peer-review-text" key={peer}>
-                    <p>{peer}:&nbsp;</p>
-                    <p>{review}</p>
-                  </div>
-                ))}
-            </div>
+            <Table sx={{ marginBottom: 2 }}>
+              <TableBody>
+                {peers &&
+                  Object.entries(peers).map(([peer, review]) => (
+                    <TableRow key={peer}>
+                      <TableCell sx={{ width: 150 }}>{peer}:</TableCell>
+                      <TableCell>{review}</TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
           </div>
         )
       })}
@@ -228,9 +270,9 @@ const PeerReviewAnswer = ({ answers, question }) => {
   )
 }
 
-const TextNumberAnswer = ({ answers, question }) => {
+const TextAnswer = ({ answers, question }) => {
   return (
-    <div className="padding-left-18">
+    <Container>
       {answers.map((member, index) => {
         return (
           <div style={{ width: '75%' }} key={index}>
@@ -242,7 +284,31 @@ const TextNumberAnswer = ({ answers, question }) => {
           </div>
         )
       })}
-    </div>
+    </Container>
+  )
+}
+const NumberAnswer = ({ answers, question }) => {
+  return (
+    <Table>
+      <TableHead>
+        <TableRow>
+          {answers.map((member, index) => {
+            return (
+              <TableCell key={index}>
+                {`${member.student.first_names} ${member.student.last_name}`}
+              </TableCell>
+            )
+          })}
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        <TableRow>
+          {answers.map((member, index) => {
+            return <TableCell key={index}>{answerTo(member, question)?.answer ?? '-'}</TableCell>
+          })}
+        </TableRow>
+      </TableBody>
+    </Table>
   )
 }
 
@@ -511,7 +577,6 @@ const InstructorPage = (props) => {
     isAdmin,
     peerReview,
   } = props
-
   const [searchParams, setSearchParams] = useSearchParams()
   // selection given in the url when the page was opened
   const [initialSelection] = useState(() => ({
@@ -595,7 +660,7 @@ const InstructorPage = (props) => {
   if (!answers || !currentConfiguration || !groups || !currentGroupID) {
     return <div className="flex-column-32-container">Loading</div>
   }
-
+  console.log(isAdmin, 'sdfdf')
   return (
     <div className="flex-column-32-container">
       <div className="filter-row-container">
@@ -625,6 +690,7 @@ const InstructorPage = (props) => {
       </div>
       <Answers
         answers={answers}
+        isAdmin={isAdmin}
         currentConfiguration={currentConfiguration}
         currentGroupID={currentGroupID}
         viewMode={viewMode}

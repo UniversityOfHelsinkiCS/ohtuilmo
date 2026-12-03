@@ -18,6 +18,9 @@ export const peerReviewQuestionShape = PropTypes.shape({
   type: PropTypes.string,
   description: PropTypes.string,
   options: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.number, PropTypes.string])),
+  titles: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.number, PropTypes.string])),
+  optional: PropTypes.bool,
+  hideForInstructor: PropTypes.bool,
 })
 
 export const peerReviewQuestionSetShape = PropTypes.shape({

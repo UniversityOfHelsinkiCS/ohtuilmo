@@ -1,4 +1,3 @@
-import React from 'react'
 import EditablePeerReviewQuestionSet from './EditablePeerReviewQuestionSet'
 import './PeerReviewQuestionSetList.css'
 
@@ -8,7 +7,7 @@ const RegistrationQuestionSetList = ({ questionSets, onQuestionSetUpdate, initia
   const byCreatedAtDesc = [...questionSets].sort(compareQuestionSetCreatedAtDesc)
 
   return (
-    <ul className="peer-review-question-set-list">
+    <ul aria-label="peer-review-question-set-list">
       {byCreatedAtDesc.map((set) => (
         <EditablePeerReviewQuestionSet
           key={set.id}

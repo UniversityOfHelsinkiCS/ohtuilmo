@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import TextField from '@mui/material/TextField'
-import './QuestionSetForm.css'
+import Container from '@mui/material/Container'
 
 const validateQuestionsJson = (str) => {
   try {
@@ -40,8 +40,9 @@ const QuestionSetForm = ({
     }
   }
 
-  const handleNameChange = (e) => setName(e.target.value)
-
+  const handleNameChange = (e) => {
+    setName(e.target.value)
+  }
   const handleQuestionsChange = (e) => {
     setQuestionsJson(e.target.value)
     clearQuestionsError()
@@ -64,19 +65,17 @@ const QuestionSetForm = ({
   // the preview is kept outside of the form, so that its inputs (some of them
   // required) do not take part in validating and submitting the form
   return (
-    <>
-      <form className="question-set-form" onSubmit={handleFormSubmit}>
+    <Container>
+      <form aria-label="question-set-form" onSubmit={handleFormSubmit}>
         <TextField
-          className="question-set-form__name"
           fullWidth
           required
-          label="Name"
+          label="Add name"
           margin="normal"
           value={name}
           onChange={handleNameChange}
         />
         <TextField
-          className="question-set-form__questions"
           error={!!questionsError}
           slotProps={{
             inputLabel: { shrink: true },
@@ -97,38 +96,49 @@ const QuestionSetForm = ({
           value={questionsJson}
           onChange={handleQuestionsChange}
           placeholder={`
-        Available question types:
-        
-        - number
-        - radio
-        - peerReview (individual text fields for each team member)
-        - text (single text field)
-        
-        For example:
+            Available question types:
+            
+            - number
+            - radio
+            - radioOneliner
+            - radioRowTitles
+            - peerReview (individual text fields for each team member)
+            - text (single text field)
 
-        [
-          {
-            "type": "number",
-            "header": "Kuinka monta tuntia käytit projektin parissa?",
-            "description": "Arvioi käyttämäsi aika tunteina."
-          },
-          {
-            "type": "radio",
-            "header": "Tiimin jäsenten tekninen kontribuutio",
-            "options": [1, 2, 3, 4, 5]
-          },
-          {
-            "type": "peerReview",
-            "header": "Teknisen kontribuution arviointi",
-            "description": "Arvioi sanallisesti tiimin jäsenten teknistä kontribuutiota."
-          }
-        ]
-      `}
+            Available keys for quatsion types:
+            - type: question type, text
+            - header: question, text
+            - description: description, text, optional
+            - options: where to choose from, array, needed for all radio types
+            - optional: whether the questions must be answered, boolean, optional
+            - rowTitleOptions: titles, array, needed for radioRowTitles
+            - hideForInstructor: whether instructor should see the answers, boolean, optional
+            
+            For example:
+
+            [
+              {
+                "type": "number",
+                "header": "Kuinka monta tuntia käytit projektin parissa?",
+                "description": "Arvioi käyttämäsi aika tunteina."
+              },
+              {
+                "type": "radio",
+                "header": "Tiimin jäsenten tekninen kontribuutio",
+                "options": [1, 2, 3, 4, 5]
+              },
+              {
+                "type": "peerReview",
+                "header": "Teknisen kontribuution arviointi",
+                "description": "Arvioi sanallisesti tiimin jäsenten teknistä kontribuutiota."
+              }
+            ]
+        `}
         />
         {controls}
       </form>
       {renderPreview && (
-        <div className="question-set-form__preview">
+        <div style={{ marginTop: 2 }}>
           <h3>Preview</h3>
           {parseQuestions(questionsJson) ? (
             renderPreview(parseQuestions(questionsJson))
@@ -137,7 +147,7 @@ const QuestionSetForm = ({
           )}
         </div>
       )}
-    </>
+    </Container>
   )
 }
 

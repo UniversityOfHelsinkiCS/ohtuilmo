@@ -1,46 +1,62 @@
-import React from 'react'
 import PropTypes from 'prop-types'
 import { Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material'
 
 import { peerReviewQuestionShape } from './common/sharedPropTypes'
 
-const PeerReviewQuestionsTableRow = ({ type, header, description, options }) => (
-  <TableRow hover className="registration-questions-table-row">
-    <TableCell component="th" scope="row">
-      {header}
-    </TableCell>
-    <TableCell>{description}</TableCell>
-    <TableCell>{type}</TableCell>
-    <TableCell>{options ? JSON.stringify(options) : ''}</TableCell>
+const PeerReviewQuestionsTableRow = ({
+  type,
+  header,
+  description,
+  titles,
+  options,
+  optional,
+  hideForInstructor,
+}) => (
+  <TableRow aria-label="peer-review-questions-table-row">
+    <TableCell sx={{ maxWidth: 150 }}>{header}</TableCell>
+    <TableCell sx={{ maxWidth: 300 }}>{description}</TableCell>
+    <TableCell sx={{ maxWidth: 100 }}>{type}</TableCell>
+    <TableCell sx={{ maxWidth: 150 }}>{options ? JSON.stringify(options) : ''}</TableCell>
+    <TableCell sx={{ maxWidth: 250 }}>{titles ? JSON.stringify(titles) : ''}</TableCell>
+    <TableCell sx={{ maxWidth: 10 }}>{optional ? 'x' : ''}</TableCell>
+    <TableCell sx={{ maxWidth: 10 }}>{hideForInstructor ? 'x' : ''}</TableCell>
   </TableRow>
 )
 
-const RegistrationQuestionsTable = ({ questions }) => (
-  <Table className="registration-questions-table">
+const PeerReviewQuestionsTable = ({ questions }) => (
+  <Table aria-label="peer-review-questions-table">
     <TableHead>
-      <TableRow hover>
-        <TableCell>Header</TableCell>
-        <TableCell>Description</TableCell>
-        <TableCell>Type</TableCell>
-        <TableCell align="right">Options</TableCell>
+      <TableRow>
+        <TableCell sx={{ maxWidth: 150 }}>Header</TableCell>
+        <TableCell sx={{ maxWidth: 300 }}>Description</TableCell>
+        <TableCell sx={{ maxWidth: 100 }}>Type</TableCell>
+        <TableCell sx={{ maxWidth: 150 }}>Options</TableCell>
+        <TableCell sx={{ maxWidth: 250 }}>Row titles</TableCell>
+        <TableCell sx={{ maxWidth: 10 }}>Optional</TableCell>
+        <TableCell sx={{ maxWidth: 10 }}>Hidden for Instuctor</TableCell>
       </TableRow>
     </TableHead>
     <TableBody>
-      {questions.map(({ type, header, description, options }) => (
-        <PeerReviewQuestionsTableRow
-          key={header}
-          type={type}
-          header={header}
-          description={description}
-          options={options}
-        />
-      ))}
+      {questions.map(
+        ({ type, header, description, options, optional, hideForInstructor, titles }) => (
+          <PeerReviewQuestionsTableRow
+            key={header}
+            type={type}
+            header={header}
+            description={description}
+            options={options}
+            optional={optional}
+            titles={titles}
+            hideForInstructor={hideForInstructor}
+          />
+        ),
+      )}
     </TableBody>
   </Table>
 )
 
-RegistrationQuestionsTable.propTypes = {
+PeerReviewQuestionsTable.propTypes = {
   questions: PropTypes.arrayOf(peerReviewQuestionShape),
 }
 
-export default RegistrationQuestionsTable
+export default PeerReviewQuestionsTable

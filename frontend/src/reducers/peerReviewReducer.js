@@ -43,6 +43,21 @@ const peerReviewReducer = (state = initialState, action) => {
           ...state.answerSheet.slice(action.questionId + 1),
         ],
       }
+    case 'UPDATE_RADIO_ROW_TITLE':
+      return {
+        ...state,
+        answerSheet: [
+          ...state.answerSheet.slice(0, action.questionId),
+          {
+            ...state.answerSheet[action.questionId],
+            titleAnswers: {
+              ...state.answerSheet[action.questionId].titleAnswers,
+              [action.title]: action.answer,
+            },
+          },
+          ...state.answerSheet.slice(action.questionId + 1),
+        ],
+      }
     case 'CREATE_PEERS':
       return {
         ...state,

@@ -19,7 +19,7 @@ import timeLogService from '../services/timeLogs'
 
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
-import { Table, TableHead, TableRow, TableBody, TableCell } from '@mui/material'
+import { Table, TableHead, TableRow, TableBody, TableCell, Container } from '@mui/material'
 
 // The answers are saved in the browser while writing, so that they are not lost
 // if submitting fails, e.g. because the login session has expired.
@@ -151,8 +151,25 @@ class PeerReview extends React.Component {
         questionHeader: question.header,
         options: question.options,
         optional: question.optional ?? false,
+        hideForInstructor: question.hideForInstructor ?? false,
         answer: null,
       }
+    }
+
+    const initializeRadioRowTitlesAnswer = (question, questionId) => {
+      const radioRowTitleAnswers = {
+        type: 'radioRowTitles',
+        id: questionId,
+        questionHeader: question.header,
+        options: question.options,
+        optional: question.optional ?? false,
+        hideForInstructor: question.hideForInstructor ?? false,
+        titles: question.titles,
+        titleAnswers: {},
+      }
+
+      question.titles.forEach((title) => (radioRowTitleAnswers.titleAnswers[title] = null))
+      return radioRowTitleAnswers
     }
 
     const initializeNumberAnswer = (question, questionId) => {
@@ -160,6 +177,8 @@ class PeerReview extends React.Component {
         type: 'number',
         questionHeader: question.header,
         id: questionId,
+        optional: question.optional ?? false,
+        hideForInstructor: question.hideForInstructor ?? false,
         answer: 0,
       }
     }
@@ -171,6 +190,7 @@ class PeerReview extends React.Component {
         id: questionId,
         optional: question.optional ?? false,
         answer: '',
+        hideForInstructor: question.hideForInstructor ?? false,
       }
     }
 
@@ -202,11 +222,12 @@ class PeerReview extends React.Component {
         return initializeTextAnswer(question, questionID)
       } else if (question.type === 'number') {
         return initializeNumberAnswer(question, questionID)
+      } else if (question.type === 'radioRowTitles') {
+        return initializeRadioRowTitlesAnswer(question, questionID)
       } else {
         return question
       }
     })
-
     this.props.initializeAnswerSheet(loadDraft(this.draftKey(), tempAnswerSheet) || tempAnswerSheet)
   }
 
@@ -261,6 +282,7 @@ class PeerReview extends React.Component {
       answerSheet,
       updateAnswer,
       updatePeerReview,
+      updateRadioRowTitle,
       peers,
       groupsLoading,
       submittedReviews,
@@ -289,7 +311,7 @@ class PeerReview extends React.Component {
       )
     } else {
       return (
-        <div className="peer-review-container">
+        <Container aria-label="peer-review-container">
           <h1 className="peer-review-container__h1">Peer Review</h1>
           <Questions
             peers={peers}
@@ -297,6 +319,7 @@ class PeerReview extends React.Component {
             answerSheet={answerSheet}
             updateAnswer={updateAnswer}
             updatePeerReview={updatePeerReview}
+            updateRadioRowTitle={updateRadioRowTitle}
             problems={this.state.showProblems ? validateAnswers(answerSheet, peers) : {}}
           />
           <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -310,7 +333,7 @@ class PeerReview extends React.Component {
               Submit
             </Button>
           </div>
-        </div>
+        </Container>
       )
     }
   }
@@ -322,6 +345,7 @@ export const Questions = ({
   answerSheet,
   updateAnswer,
   updatePeerReview,
+  updateRadioRowTitle,
   problems = {},
 }) => {
   return (
@@ -336,6 +360,7 @@ export const Questions = ({
             answerSheet={answerSheet}
             updateAnswer={updateAnswer}
             updatePeerReview={updatePeerReview}
+            updateRadioRowTitle={updateRadioRowTitle}
             problem={problems[questionId]}
           />
         )
@@ -358,6 +383,7 @@ const Question = ({
   answerSheet,
   updateAnswer,
   updatePeerReview,
+  updateRadioRowTitle,
   problem,
 }) => {
   const boxClass = problem ? 'peer-review-box peer-review-box--error' : 'peer-review-box'
@@ -409,6 +435,7 @@ const Question = ({
     return (
       <div className={boxClass}>
         <h3 className="peer-review-box__h3">{question.header}</h3>
+        <p>{question.description}</p>
         <QuestionProblem problem={problem} />
         <Table size="small" className="peer-review-box__radio-button-table">
           <TableHead>
@@ -448,7 +475,9 @@ const Question = ({
       <div className={boxClass}>
         <div className="peer-review-box__text-question-container">
           <div>
-            <h3 className="peer-review-box__h3">{question.header}</h3>
+            <h3 className="peer-review-box__h3">
+              {question.optional ? `${question.header} vapaaehtoinen kenttä` : question.header}
+            </h3>
             <QuestionProblem problem={problem} />
             <p>{question.description}</p>
 
@@ -486,6 +515,29 @@ const Question = ({
         <div className="peer-review__description">
           <Markdown>{question.description}</Markdown>
         </div>
+      </div>
+    )
+  } else if (question.type === 'radioRowTitles') {
+    return (
+      <div className={boxClass}>
+        <h3 className="peer-review-box__h3">{question.header}</h3>
+        <p>{question.description}</p>
+        <QuestionProblem problem={problem} />
+        <Table size="small" className="peer-review-box__radio-button-table">
+          <TableHead>
+            <TableRow hover>
+              <OptionHeaders options={['', ...question.options]} />
+            </TableRow>
+          </TableHead>
+          <QuestionRowTitles
+            options={question.options}
+            questionId={questionId}
+            questionName={question.header}
+            titles={question.titles}
+            answerSheet={answerSheet[questionId]}
+            updateRadioRowTitle={updateRadioRowTitle}
+          />
+        </Table>
       </div>
     )
   } else {
@@ -604,6 +656,65 @@ const QuestionRowOneLine = ({ options, questionId, questionName, answerSheet, up
         )
       })}
     </TableRow>
+  )
+}
+
+const QuestionRowTitle = ({
+  title,
+  options,
+  titleId,
+  questionId,
+  questionName,
+  answerSheet,
+  updateRadioRowTitle,
+}) => {
+  return (
+    <TableRow hover className="peer-review-box__peer-row">
+      <TableCell align="center">{title}</TableCell>
+      {options.map((buttonId, buttonNumber) => {
+        return (
+          <TableCell className="peer-review-box__radio-button" key={buttonId}>
+            <input
+              type="radio"
+              name={questionName.toString() + titleId.toString()}
+              // needs to be like this for prereview
+              checked={
+                answerSheet.titleAnswers ? answerSheet.titleAnswers[title] === buttonNumber : false
+              }
+              onChange={() => updateRadioRowTitle(title, buttonNumber, questionId)}
+            />
+          </TableCell>
+        )
+      })}
+    </TableRow>
+  )
+}
+
+const QuestionRowTitles = ({
+  options,
+  questionId,
+  titles,
+  questionName,
+  answerSheet,
+  updateRadioRowTitle,
+}) => {
+  return (
+    <TableBody>
+      {titles.map((title, titleId) => {
+        return (
+          <QuestionRowTitle
+            key={title}
+            title={title}
+            options={options}
+            titleId={titleId}
+            questionId={questionId}
+            questionName={questionName}
+            answerSheet={answerSheet}
+            updateRadioRowTitle={updateRadioRowTitle}
+          />
+        )
+      })}
+    </TableBody>
   )
 }
 

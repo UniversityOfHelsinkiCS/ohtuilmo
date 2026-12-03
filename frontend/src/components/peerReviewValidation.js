@@ -39,6 +39,10 @@ const problemOf = (answer, peers) => {
     }
     case 'radioOneliner':
       return !answer.optional && isBlank(answer.answer) ? 'Choose an option' : null
+    case 'radioRowTitles':
+      return !answer.optional && Object.values(answer.titleAnswers).some((value) => value === null)
+        ? 'Answer to all options'
+        : null
     default:
       return null
   }

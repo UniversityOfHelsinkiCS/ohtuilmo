@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import PropTypes from 'prop-types'
 
 import { Questions } from '../PeerReviewPage'
@@ -31,34 +31,20 @@ PreviewErrorBoundary.propTypes = {
 
 // shows the questions the same way as students see them in the peer review form
 const PeerReviewQuestionsPreview = ({ questions }) => {
-  const [answers, setAnswers] = useState({})
-  const [peerAnswers, setPeerAnswers] = useState({})
-
-  const answerSheet = questions.map((question, questionId) => ({
-    answer: answers[questionId] ?? (question.type === 'number' ? 0 : ''),
-    peers: peerAnswers[questionId] ?? {},
+  const answerSheet = questions.map((question, _questionId) => ({
+    answer: question.type === 'number' ? 0 : '',
+    peers: {},
+    titleAnswers: {},
   }))
-
-  const updateAnswer = (answer, questionId) => {
-    setAnswers({ ...answers, [questionId]: answer })
-  }
-
-  const updatePeerReview = (peerId, answer, questionId) => {
-    setPeerAnswers({
-      ...peerAnswers,
-      [questionId]: { ...peerAnswers[questionId], [peerId]: answer },
-    })
-  }
-
   return (
-    <div className="peer-review-questions-preview">
+    <div>
       <PreviewErrorBoundary key={JSON.stringify(questions)}>
         <Questions
           questions={questions}
           peers={SAMPLE_PEERS}
           answerSheet={answerSheet}
-          updateAnswer={updateAnswer}
-          updatePeerReview={updatePeerReview}
+          updateAnswer={() => {}}
+          updatePeerReview={() => {}}
         />
       </PreviewErrorBoundary>
     </div>
