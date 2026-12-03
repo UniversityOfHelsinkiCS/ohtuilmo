@@ -14,11 +14,16 @@ gitignored/
 **/coverage/
 **/.eslintcache
 **/.DS_Store
-**/CLAUDE.md
-**/GEMINI.md
-**/AGENTS.md
+**/.claude
+**/.gemini
+**/.cursor
+**/.specstory
+**/.vitest
 
-
+MEMORY.md
+CLAUDE.md
+GEMINI.md
+AGENTS.md
 # do not include any data by default (except json)
 **/*.csv
 **/*.tsv
@@ -84,9 +89,15 @@ gitignored/
 **/*.ini
 **/toska_login
 **/*Dockerfile
+**/*Dockerfile.*
+**/*oxfmtrc.json
+**/*oxlintrc.json
+**/*prettierrc
 **/*docker-compose.yml
 **/*.husky
 **/manifests
+.gitignore
+.dockerignore
 
 # disallow secrects
 **/.env

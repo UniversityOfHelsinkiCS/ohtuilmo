@@ -14,10 +14,16 @@ gitignored/
 **/coverage/
 **/.eslintcache
 **/.DS_Store
-**/CLAUDE.md
-**/GEMINI.md
-**/AGENTS.md
+**/.claude
+**/.gemini
+**/.cursor
+**/.specstory
+**/.vitest
 
+MEMORY.md
+CLAUDE.md
+GEMINI.md
+AGENTS.md
 
 # do not include any data by default (except json)
 **/*.csv
