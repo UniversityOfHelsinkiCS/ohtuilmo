@@ -1,18 +1,19 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import PropTypes from 'prop-types'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
-import './TablePreviewToggle.css'
+import { Container } from '@mui/material'
 
 // shows a question set either as a table or as a preview of the form
 const TablePreviewToggle = ({ table, preview }) => {
   const [view, setView] = useState('table')
 
   return (
-    <div>
-      <div className="table-preview-toggle">
+    <Container maxWidth="xl">
+      <div>
         <ToggleButtonGroup
           size="small"
+          sx={{ marginBottom: 1 }}
           exclusive
           value={view}
           onChange={(_event, newView) => newView && setView(newView)}
@@ -22,7 +23,7 @@ const TablePreviewToggle = ({ table, preview }) => {
         </ToggleButtonGroup>
       </div>
       {view === 'preview' ? preview : table}
-    </div>
+    </Container>
   )
 }
 

@@ -36,7 +36,7 @@ const initialModelsUsed = {
   other: true,
   otherExamples: 'En oikeesti käyttänyt mitään, mutta laitoin silti',
 }
-// options none | consult | generate
+//  none | consult | generate
 const initialHowUsed = {
   understandCode: 'none',
   debugging: 'none',

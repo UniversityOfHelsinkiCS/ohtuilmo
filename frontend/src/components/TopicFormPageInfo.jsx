@@ -1,7 +1,6 @@
-import React from 'react'
 import { connect } from 'react-redux'
 import Button from '@mui/material/Button'
-import { Typography } from '@mui/material'
+import { Container, Typography } from '@mui/material'
 import topicFormPageActions from '../reducers/actions/topicFormPageActions'
 import './TopicFormPageInfo.css'
 
@@ -9,7 +8,7 @@ const TopicFormPageInfo = ({ topicOpen, topicMessage, updateShowInfo, toggle }) 
   const allowCretion = topicOpen && toggle
 
   return (
-    <div className="topic-form-page-info">
+    <Container>
       <div>
         {/* Not actually dangerous since html is imported from a static source */}
         <Typography dangerouslySetInnerHTML={{ __html: info }} />
@@ -28,7 +27,7 @@ const TopicFormPageInfo = ({ topicOpen, topicMessage, updateShowInfo, toggle }) 
         </Button>
       )}
       {!allowCretion && <div className="topic-form-page-info-message">{topicMessage}</div>}
-    </div>
+    </Container>
   )
 }
 
