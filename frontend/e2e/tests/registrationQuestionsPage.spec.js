@@ -5,32 +5,30 @@ import {
   loginAsAdmin,
 } from '../helpers'
 
-const questionsTextarea = '.question-set-form__questions textarea:not([aria-hidden="true"])'
-
 const submitCreationForm = async (page, name, questionsJson) => {
-  await page.locator('.question-set-form .question-set-form__name input').fill(name)
-  await page.locator(`.question-set-form ${questionsTextarea}`).fill(questionsJson)
-  await page.locator('.question-set-form button[type="submit"]').click()
+  await page.getByLabel('Add name').fill(name)
+  await page.getByLabel('Questions (JSON)').fill(questionsJson)
+  await page.locator('button[type="submit"]').click()
 }
 
 const createQuestionSet = (page, name, questions) =>
   submitCreationForm(page, name, JSON.stringify(questions))
 
-const editQuestionSet = (page, questionSetItemSelector) =>
-  page.locator(questionSetItemSelector).locator('.question-set-item-controls__edit-button').click()
+const editQuestionSet = (page) =>
+  page.locator('.question-set-item__controls').getByLabel('peer-review-edit-button').click()
 
 const replaceEditingQuestionSetName = (page, questionSetItemSelector, newName) =>
-  page.locator(questionSetItemSelector).locator('.question-set-form__name input').fill(newName)
+  page.locator(questionSetItemSelector).getByLabel('Add name').fill(newName)
 
 const replaceEditingQuestionSetJson = (page, questionSetItemSelector, json) =>
-  page.locator(questionSetItemSelector).locator(questionsTextarea).fill(json)
+  page.locator(questionSetItemSelector).getByLabel('Questions (JSON)').fill(json)
 
 const replaceEditingQuestionSet = (page, questionSetItemSelector, newQuestions) =>
   replaceEditingQuestionSetJson(page, questionSetItemSelector, JSON.stringify(newQuestions))
 
 const clearEditingQuestionSetInputs = async (page, selector) => {
-  await page.locator(selector).locator('.question-set-form__name input').clear()
-  await page.locator(selector).locator(questionsTextarea).clear()
+  await page.locator(selector).getByLabel('Add name').clear()
+  await page.locator(selector).getByLabel('Questions (JSON)').clear()
 }
 
 const saveEditingQuestionSet = (page, questionSetItemSelector) =>
@@ -61,12 +59,14 @@ test.describe('Registration-questions page', () => {
         'Created new registration question set "k2000"',
       )
       await expect(tableRows(page)).toHaveCount(1)
-      await expect(page.locator('.question-set-item .question-set-item__title')).toHaveText('k2000')
-      const content = page.locator('.question-set-item .question-set-item__content')
+      await expect(page.locator('.question-set-item__title')).toHaveText('k2000')
+      const content = page.locator('.question-set-item__content')
       await expect(content).toContainText('foo?')
       await expect(content).toContainText('scale')
       await expect(
-        page.locator('.registration-question-set-list').locator('.question-set-item'),
+        page
+          .locator('.registration-question-set-list')
+          .locator('[arial-label="question-set-item"]'),
       ).toHaveCount(1)
     })
 
@@ -100,17 +100,19 @@ test.describe('Registration-questions page', () => {
 
       await expect(page.locator('.notification')).toContainText('name already in use')
       await expect(
-        page.locator('.registration-question-set-list').locator('.question-set-item'),
+        page
+          .locator('.registration-question-set-list')
+          .locator('[arial-label="question-set-item"]'),
       ).toHaveCount(1)
     })
 
     test('does not allow creation if JSON is malformed', async ({ page }) => {
       await submitCreationForm(page, 'k3000', '.-a,1:"#123-')
 
-      await expect(page.locator('.question-set-form')).toContainText('Field contains invalid JSON')
-      await expect(
-        page.locator('.registration-question-set-list').locator('.question-set-item'),
-      ).toHaveCount(0)
+      await expect(page.getByLabel('question-set-form')).toContainText(
+        'Field contains invalid JSON',
+      )
+      await expect(page.getByLabel('question-set-item')).toHaveCount(0)
     })
   })
 
@@ -124,7 +126,7 @@ test.describe('Registration-questions page', () => {
     })
 
     test('does not save changes if both name and questions are empty', async ({ page }) => {
-      await editQuestionSet(page, '.question-set-item')
+      await editQuestionSet(page)
       await clearEditingQuestionSetInputs(page, '.question-set-item-editor')
       // "required" attr should prevent submit now
       await saveEditingQuestionSet(page, '.question-set-item-editor')

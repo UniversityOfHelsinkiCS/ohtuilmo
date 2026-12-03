@@ -130,7 +130,7 @@ test.describe('Page access and redirect tests', () => {
     test('renders /administration/peer-review-questions when visited', async ({ page }) => {
       await page.goto('administration/peer-review-questions')
       await expect(page).toHaveURL(/\/administration\/peer-review-questions/)
-      await expect(page.locator('.peer-review-questions-page')).toBeVisible()
+      await expect(page.getByLabel('peer-review-questions-page')).toBeVisible()
     })
 
     test('renders /administration/registration-questions when visited', async ({ page }) => {

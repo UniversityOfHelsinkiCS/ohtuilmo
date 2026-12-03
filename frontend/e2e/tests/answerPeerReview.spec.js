@@ -103,7 +103,7 @@ test.describe('Answering peer review', () => {
     page.on('request', (request) => requests.push(request.url()))
     await page.reload()
     await expect(
-      page.locator('.peer-review-container').getByText('This is info').first(),
+      page.getByLabel('peer-review-container').getByText('This is info').first(),
     ).toBeVisible()
     expect(requests.filter((url) => url.includes('/configurations/0/'))).toEqual([])
   })
@@ -116,7 +116,7 @@ test.describe('Answering peer review', () => {
 
   test('peer review is open', async ({ page }) => {
     await expect(
-      page.locator('.peer-review-container').getByText('This is info').first(),
+      page.getByLabel('peer-review-container').getByText('This is info').first(),
     ).toBeVisible()
   })
 

@@ -11,34 +11,32 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const expectContains = (locator, text) =>
   expect(locator.filter({ hasText: new RegExp(escapeRegExp(text)) }).first()).toBeVisible()
 
-const questionsTextarea = '.question-set-form__questions textarea:not([aria-hidden="true"])'
-
 const submitCreationForm = async (page, name, questionsJson) => {
-  await page.locator('.question-set-form .question-set-form__name input').fill(name)
-  await page.locator(`.question-set-form ${questionsTextarea}`).fill(questionsJson)
-  await page.locator('.question-set-form button[type="submit"]').click()
+  await page.getByLabel('Add name').fill(name)
+  await page.getByLabel('Questions (JSON)').fill(questionsJson)
+  await page.locator('button[type="submit"]').click()
 }
 
 const createQuestionSet = (page, name, questions) =>
   submitCreationForm(page, name, JSON.stringify(questions))
 
-const editQuestionSet = (page, questionSetItemSelector) =>
-  page.locator(questionSetItemSelector).locator('.question-set-item-controls__edit-button').click()
+const editQuestionSet = (page) =>
+  page.locator('.question-set-item__controls').getByLabel('peer-review-edit-button').click()
 
 const replaceEditingQuestionSetName = (page, questionSetItemSelector, newName) =>
-  page.locator(questionSetItemSelector).locator('.question-set-form__name input').fill(newName)
+  page.locator(questionSetItemSelector).getByLabel('Add name').fill(newName)
 
 const replaceEditingQuestionSetJson = (page, questionSetItemSelector, json) =>
-  page.locator(questionSetItemSelector).locator(questionsTextarea).fill(json)
+  page.locator(questionSetItemSelector).getByLabel('Questions (JSON)').fill(json)
 
 const replaceEditingQuestionSet = (page, questionSetItemSelector, newQuestions) =>
   replaceEditingQuestionSetJson(page, questionSetItemSelector, JSON.stringify(newQuestions))
 
 const clearEditingQuestionSetName = (page, selector) =>
-  page.locator(selector).locator('.question-set-form__name input').clear()
+  page.locator(selector).getByLabel('Add name').clear()
 
 const clearEditingQuestionSetQuestions = (page, selector) =>
-  page.locator(selector).locator(questionsTextarea).clear()
+  page.locator(selector).getByLabel('Questions (JSON)').clear()
 
 const clearEditingQuestionSetInputs = async (page, selector) => {
   await clearEditingQuestionSetName(page, selector)
@@ -51,11 +49,12 @@ const saveEditingQuestionSet = (page, questionSetItemSelector) =>
 const cancelEditingQuestionSet = (page, selector) =>
   page.locator(selector).locator('.question-set-item-editor__cancel-button').click()
 
-const questionRows = (page) =>
-  page.locator('.question-set-item__content .registration-questions-table-row')
+const questionRows = (page) => page.getByLabel('peer-review-questions-table-row')
 
-const questionSetItems = (page) =>
-  page.locator('.customer-review-question-set-list .question-set-item')
+const questionSetItemList = (page) =>
+  page.locator('[arial-label="customer-review-question-set-list"]')
+
+const questionSetItems = (page) => page.locator('.question-set-item__content')
 
 const expectContent = async (page, ...texts) => {
   for (const text of texts) {
@@ -87,14 +86,12 @@ test.describe('Customer review questions page', () => {
         'Created new customer review question set "creview1000"',
       )
       await expect(questionRows(page)).toHaveCount(1)
-      await expect(page.locator('.question-set-item .question-set-item__title')).toHaveText(
-        'creview1000',
-      )
-      const content = page.locator('.question-set-item .question-set-item__content')
+      await expect(page.locator('.question-set-item__title')).toHaveText('creview1000')
+      await expect(questionSetItemList(page)).toHaveCount(1)
+      const content = page.locator('.question-set-item__content')
       await expectContains(content, 'Mitä mieltä tykittelystä?')
       await expectContains(content, 'Vastaa lyhyesti 1000 sanan verran')
       await expectContains(content, 'text')
-      await expect(questionSetItems(page)).toHaveCount(1)
     })
 
     test('creates questions with options', async ({ page }) => {
@@ -119,16 +116,16 @@ test.describe('Customer review questions page', () => {
         },
       ]
       await createQuestionSet(page, 'creview3000', questions)
-      await expect(questionSetItems(page)).toHaveCount(1)
+      await expect(questionSetItemList(page)).toHaveCount(1)
       await createQuestionSet(page, 'creview3000', questions)
       await expect(page.locator('.notification')).toContainText('name already in use')
-      await expect(questionSetItems(page)).toHaveCount(1)
+      await expect(questionSetItemList(page)).toHaveCount(1)
     })
 
     test('does not allow creation if JSON is malformed', async ({ page }) => {
       await submitCreationForm(page, 'creview4000', '.-a,1:"#123-')
 
-      await expectContains(page.locator('.question-set-form'), 'Field contains invalid JSON')
+      await expectContains(page.getByLabel('question-set-form'), 'Field contains invalid JSON')
       await expect(questionSetItems(page)).toHaveCount(0)
     })
   })
@@ -176,13 +173,13 @@ test.describe('Customer review questions page', () => {
         '..-12.31-23.1-23.asdasc',
       )
       await saveEditingQuestionSet(page, '.question-set-item-editor')
-      await expectContains(page.locator('.question-set-form'), 'Field contains invalid JSON')
+      await expectContains(page.getByLabel('question-set-form'), 'Field contains invalid JSON')
     })
 
     test('shows error if new JSON is not an array', async ({ page }) => {
       await replaceEditingQuestionSetJson(page, '.question-set-item-editor', '{"foo":123}')
       await saveEditingQuestionSet(page, '.question-set-item-editor')
-      await expectContains(page.locator('.question-set-form'), 'Questions should be an array')
+      await expectContains(page.getByLabel('question-set-form'), 'Questions should be an array')
     })
 
     test('edits name without changing questions', async ({ page }) => {
