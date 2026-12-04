@@ -476,7 +476,7 @@ const Question = ({
         <div className="peer-review-box__text-question-container">
           <div>
             <h3 className="peer-review-box__h3">
-              {question.optional ? `${question.header} vapaaehtoinen kenttä` : question.header}
+              {question.optional ? `${question.header} (vapaaehtoinen kenttä)` : question.header}
             </h3>
             <QuestionProblem problem={problem} />
             <p>{question.description}</p>
