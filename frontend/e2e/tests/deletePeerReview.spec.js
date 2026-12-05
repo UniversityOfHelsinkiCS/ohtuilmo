@@ -91,7 +91,7 @@ test.describe('Deleting a peer review', () => {
   }) => {
     await loginAsAdmin(page)
     await openGroup(page)
-
+    await page.getByText('1st Round').click()
     await expect(deleteButton(page)).toHaveCount(1)
     await deleteButton(page).click()
     await expect(confirmButton(page)).toBeDisabled()
@@ -126,6 +126,7 @@ test.describe('Deleting a peer review', () => {
     await loginAsAdmin(page)
     await openGroup(page)
 
+    await page.getByText('1st Round').click()
     await deleteButton(page).click()
     await reviewOption(page, 'Donald Trump').check()
     await dialog(page).getByLabel("Student's name").fill('Donald Trump')
@@ -140,6 +141,7 @@ test.describe('Deleting a peer review', () => {
     await loginAsAdmin(page)
     await openGroup(page)
 
+    await page.getByText('1st Round').click()
     await expect(page.getByText('Peer Reviews').first()).toBeVisible()
     await expect(deleteButton(page)).toHaveCount(0)
   })

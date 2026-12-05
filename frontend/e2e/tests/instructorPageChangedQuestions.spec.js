@@ -76,7 +76,7 @@ test.describe('Instructor page with changed peer review questions', () => {
   test('shows the answers of all students by question', async ({ page }) => {
     await loginAsAdmin(page)
     await openGroup(page)
-
+    await page.getByRole('button', { name: 'Peer Reviews  / 1st Round' }).first().click()
     await expect(page.getByRole('heading', { name: 'Arvosana' })).toBeVisible()
     await expect(page.getByText('11', { exact: true })).toBeVisible()
     await expect(page.getByText('22', { exact: true })).toBeVisible()
@@ -90,7 +90,7 @@ test.describe('Instructor page with changed peer review questions', () => {
     await loginAsAdmin(page)
     await openGroup(page)
     await page.getByRole('button', { name: 'Student View' }).click()
-
+    await page.getByRole('button', { name: 'Peer Reviews  / 1st Round' }).first().click()
     await expect(page.getByText('Reviews for Donald John Trump')).toBeVisible()
     await expect(page.getByText('Teppo kirjoitti tämän arvion').first()).toBeVisible()
     await expect(page.getByText('Donald kirjoitti tämän arvion').first()).toBeVisible()

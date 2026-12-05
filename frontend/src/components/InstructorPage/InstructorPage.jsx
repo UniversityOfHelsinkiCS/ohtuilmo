@@ -659,7 +659,6 @@ const InstructorPage = (props) => {
   if (!answers || !currentConfiguration || !groups || !currentGroupID) {
     return <div className="flex-column-32-container">Loading</div>
   }
-  console.log(isAdmin, 'sdfdf')
   return (
     <div className="flex-column-32-container">
       <div className="filter-row-container">

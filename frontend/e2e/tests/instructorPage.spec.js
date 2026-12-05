@@ -348,6 +348,7 @@ test.describe('Instructor page', () => {
     // submit not successfull, still on same page
     await expect(page).toHaveURL(/\/instructorpage/)
     await selectConfiguration(page, 'Konfiguraatio 1')
+    await page.getByRole('button', { name: 'Peer Reviews  / 1st Round' }).first().click()
     await shows(page, 'Tykittelijät')
     await shows(page, '3.00')
   })
@@ -358,6 +359,7 @@ test.describe('Instructor page', () => {
     await shows(page, 'Kämmäilijät')
     await shows(page, 'This group has not answered to the second peer review round yet.')
     await selectConfiguration(page, 'Konfiguraatio 1')
+    await page.getByRole('button', { name: 'Peer Reviews  / 2nd Round' }).first().click()
     await shows(page, '4.00')
   })
 
