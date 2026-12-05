@@ -190,7 +190,6 @@ const RadioRowTitles = ({ answer, question }) => {
 }
 
 const StudentViewGroupAnswers = ({ answers, isAdmin }) => {
-  console.log('adadaaaaaa', isAdmin)
   return (
     <div className="padding-left-18 flex-column-72">
       {answers.map((studentAnswer, answerIndex) => (
@@ -212,7 +211,6 @@ const StudentViewGroupAnswers = ({ answers, isAdmin }) => {
                 />
               )
             } else if (question.type === 'radioOneliner') {
-              console.log('hhiii', isAdmin)
               if (question.hideForInstructor && !isAdmin) return null
 
               return (

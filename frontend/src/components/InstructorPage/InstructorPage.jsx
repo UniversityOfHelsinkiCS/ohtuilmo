@@ -77,7 +77,6 @@ const Answers = ({
   onDelete,
 }) => {
   answers = answers.filter((group) => group.group.configurationId === currentConfiguration)
-  console.log('sdsf', isAdmin)
   return (
     <Container maxWidth="xl">
       {answers.map((projectGroup, index) => {
@@ -92,7 +91,7 @@ const Answers = ({
               <GroupStudents myGroup={projectGroup.group.studentNames} />
               <div>
                 {projectGroup.round1Answers.length > 0 ? (
-                  <Accordion defaultExpanded={!projectGroup.round2Answers.length}>
+                  <Accordion>
                     <AccordionSummary
                       expandIcon={<ExpandMoreIcon />}
                       aria-controls={`${projectGroup.id}-1stRound`}
@@ -131,7 +130,7 @@ const Answers = ({
                 )}
 
                 {projectGroup.round2Answers.length > 0 ? (
-                  <Accordion defaultExpanded={projectGroup.round2Answers.length > 0}>
+                  <Accordion>
                     <AccordionSummary
                       expandIcon={<ExpandMoreIcon />}
                       aria-controls={`${projectGroup.id}-1stRound`}
