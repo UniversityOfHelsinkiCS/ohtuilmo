@@ -230,6 +230,7 @@ peerReviewRouter.get('/', checkLogin, async (req, res) => {
   }
 })
 
+// TODO: check sead code?
 peerReviewRouter.get('/all', checkAdmin, async (req, res) => {
   try {
     const reviews = await db.PeerReview.findAll({
@@ -307,7 +308,7 @@ peerReviewRouter.get('/forInstructor', checkLogin, async (req, res) => {
               first_names: answer.user.first_names,
               last_name: answer.user.last_name,
             },
-            answer_sheet: answer.answer_sheet,
+            answer_sheet: answer.answer_sheet.filter((obj) => !obj?.hideForInstructor),
           }
         })
     }
@@ -315,7 +316,6 @@ peerReviewRouter.get('/forInstructor', checkLogin, async (req, res) => {
     const answersByGroup = groupsOfInstructedConfigurations.reduce((list, group) => {
       const round1Answers = filterAndFormatAnswers(allAnswers, group, 1)
       const round2Answers = filterAndFormatAnswers(allAnswers, group, 2)
-
       list = list.concat({
         group: {
           id: group.id,
