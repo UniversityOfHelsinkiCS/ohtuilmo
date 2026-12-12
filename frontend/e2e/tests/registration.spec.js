@@ -19,7 +19,7 @@ const register = async (page, student, email) => {
   await loginAs(page, student)
   await page.goto('register')
 
-  await page.getByLabel('Vakuutan että esitiedot on suoritettu projektin alkuun mennessä').check()
+  await page.getByLabel('Vakuutan, että esitiedot on suoritettu projektin alkuun mennessä').check()
   await page.locator('input[type=email]').fill(email)
 
   // answer the text questions of the registration, if there are any
@@ -29,14 +29,16 @@ const register = async (page, student, email) => {
   }
 
   await page
-    .locator('label', { hasText: 'olen tutustunut projektin arvosteluperusteisiin' })
+    .locator('label', { hasText: 'Olen tutustunut projektin arvosteluperusteisiin' })
     .click()
   await page
-    .locator('label', { hasText: 'sitoudun työskentelemään koko projektin ajan tasaisesti' })
+    .locator('label', { hasText: 'Sitoudun työskentelemään koko projektin ajan tasaisesti' })
     .click()
   // the same confirmation is asked also at the start of the form
-  await page.locator('label', { hasText: 'Vakuutan että esitiedot on suoritettu' }).last().click()
-
+  await page.locator('label', { hasText: 'Vakuutan, että esitiedot on suoritettu' }).last().click()
+  await page
+    .locator('label', { hasText: 'Kyllä, vastauksiani saa hyödyntää myös tutkimuksessa.' })
+    .click()
   await page.locator('button', { hasText: 'Submit your registration' }).click()
   await expect(page.getByText('Registration submitted')).toBeVisible()
 }

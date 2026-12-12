@@ -93,14 +93,13 @@ const ResearchConsent = ({ student }) => {
         Teemme Helsingin yliopistossa tutkimusta generatiivisen tekoälyn käytöstä opintojen aikana.
         Tällä kurssilla vertaisarvioinneissa ja tuntikirjanpidossa (timelogs) tullaan esittämään
         kysymyksiä generatiivisen tekoälyn käytöstä osana ohjelmistoprojektia. Näihin **kysymyksiin
-        annettuja vastauksia voidaan hyödyntää kurssin kehityksen lisäksi tutkimuksessa.** Osana
-        aineiston analyysiä vastauksesi kysymyksiin voidaan yhdistää arvosana- ja
-        kurssisuoritustietoihisi, mutta **sinua tai ryhmääsi ei voida tunnistaa julkaistusta
-        tutkimuksesta**. Lisätietoja voi kysyä Matti Luukkaiselta (vastuuopettaja) tai Outi
-        Savolaiselta (opettaja).
+        annettuja vastauksia voidaan hyödyntää kurssin kehityksen lisäksi tutkimuksessa. **Sinua tai
+        ryhmääsi ei voida tunnistaa julkaistusta tutkimuksesta**. Lisätietoja voi kysyä Matti
+        Luukkaiselta (vastuuopettaja) tai Outi Savolaiselta (opettaja).
       </Markdown>
       <Typography style={{ width: '60%', fontWeight: 'bold' }}>
-        Tutkimukseen osallistuminen tai siitä kieltäytyminen ei vaikuta kohteluusi kurssilla.
+        Tutkimukseen osallistuminen tai siitä kieltäytyminen ei vaikuta kohteluusi kurssilla. Voit
+        vaihtaa vastaustasi myös myöhemmin kurssin aikana.
       </Typography>
       <FormControl>
         <RadioGroup
